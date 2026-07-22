@@ -30,12 +30,13 @@ export class UserService {
   }
 
   async update(id: number, dto: UpdateUserDto) {
+    const {username,password} = dto;
   await this.currentUser(id);
   const user = await this.prisma.user.update({
     where: { id },
     data: {
-      username: dto.username,
-      password: dto.password ? await this.authProvider.hashPassword(dto.password) : undefined,
+      username,
+      password: password ? await this.authProvider.hashPassword(password) : undefined,
     },
   });
   return user
@@ -44,7 +45,7 @@ export class UserService {
   async delete(id: number, payload: JWTPaylodType) {
   const user = await this.currentUser(id);
 
-  if (user.id === payload.id || payload.userType === 'admin') {
+  if (user.id === payload.id || payload.userType === 'admin'){
     await this.prisma.user.delete({where: {id,}});
     return {
       message: 'Kullanıcı silindi',

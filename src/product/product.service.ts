@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -25,19 +25,41 @@ export class ProductService {
   return product;
 }
 
-  findAll() {
-    return `This action returns all product`;
+  async findAll(title?: string, minPrice?: string, maxPrice?: string) {
+  const min = minPrice !== undefined ? Number(minPrice) : undefined;
+  const max = maxPrice !== undefined ? Number(maxPrice) : undefined;
+
+  const product = await this.prisma.product.findMany({
+    where: {
+      ...(title ? {title: {contains: title,mode: 'insensitive',},}: {}),
+      price: {...(min !== undefined ? { gte: min } : {}), ...(max !== undefined ? { lte: max } : {}),},
+    },
+  });
+
+  return product
+}
+
+  async findOne(id: number){
+    const product = await this.prisma.product.findUnique({where:{id}});
+    if(!product) throw new BadRequestException("Ürün bulunamadı");
+    return product;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} product`;
+  async update(id: number, dto: UpdateProductDto) {
+    const {title,description,price} = dto;
+    const product = await this.prisma.product.findUnique({where:{id}});
+    if(!product) throw new BadRequestException("Ürün bulunamadı");
+
+    const newProduct = await this.prisma.product.update({
+      where:{id},
+      data:{title,description,price}
+    })
+    return newProduct;
   }
 
-  update(id: number, updateProductDto: UpdateProductDto) {
-    return `This action updates a #${id} product`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} product`;
+  async remove(id: number) {
+    const product = await this.prisma.product.delete({where:{id}});
+    if(!product) throw new BadRequestException("Ürün bulunamadı");
+    return `${product.title} ürün silindi`;
   }
 }
