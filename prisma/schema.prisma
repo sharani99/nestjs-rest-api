@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserType {
+  NORMAL_USER
+  ADMIN
+}
+
+model User {
+  id                 Int      @id @default(autoincrement())
+  username           String?  @db.VarChar(150)
+  email              String   @unique @db.VarChar(250)
+  password           String
+  userType           UserType @default(NORMAL_USER)
+  isAccountVerified  Boolean  @default(false)
+  verificationToken  String?  @db.VarChar
+  resetPasswordToken String?  @db.VarChar
+  profileImage       String?  @db.VarChar
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+  reviews  Review[]
+
+  @@map("users")
+}
+
+model Product {
+  id          Int     @id @default(autoincrement())
+  title       String  @db.VarChar(150)
+  description String? @db.Text
+  price       Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  reviews Review[]
+
+  @@map("products")
+}
+
+model Review {
+  id      Int    @id @default(autoincrement())
+  rating  Int
+  comment String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
