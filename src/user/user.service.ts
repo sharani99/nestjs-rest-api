@@ -5,7 +5,9 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthProvider } from './auth.provider';
 import { UpdateUserDto } from './dto/uptade.dto';
 import { JWTPaylodType } from 'src/utils/types';
-
+import { basename, join } from 'path';
+import { existsSync} from 'fs';
+import { unlink } from 'fs/promises';
 
 @Injectable()
 export class UserService {
@@ -53,5 +55,52 @@ export class UserService {
   }
 
   throw new ForbiddenException('Kullanıcıyı silemezsiniz');
+}
+
+async setProfileImage(userId: number, newProfileImage: string) {
+  const user = await this.currentUser(userId);
+
+  if (user.profileImage) {
+    await this.removeProfileImage(userId);
+  }
+
+  return await this.prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      profileImage: newProfileImage,
+    },
+  });
+}
+
+async removeProfileImage(userId: number) {
+  const user = await this.currentUser(userId);
+
+  if (!user.profileImage) {
+    throw new BadRequestException(
+      'İlk önce fotoğraf yüklemeniz gerek.',
+    );
+  }
+
+  const imagePath = join(
+    process.cwd(),
+    'images',
+    'users',
+    basename(user.profileImage),
+  );
+
+  if (existsSync(imagePath)) {
+    await unlink(imagePath);
+  }
+
+  return await this.prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      profileImage: null,
+    },
+  });
 }
 }

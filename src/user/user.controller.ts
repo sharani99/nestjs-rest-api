@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, ParseIntPipe, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, ParseIntPipe, HttpCode, HttpStatus, UploadedFile, BadRequestException, Res, UseInterceptors } from '@nestjs/common';
 import { UserService } from './user.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -9,6 +9,9 @@ import { AuthRolesGuard } from './guards/auth-roles.guard';
 import { Roles } from './decorators/user-role.decorator';
 import { UserType } from '@prisma/client';
 import { UpdateUserDto } from './dto/uptade.dto';
+import type { Response } from 'express';
+import { basename } from 'path';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 
 @Controller('api/user')
@@ -51,5 +54,27 @@ export class UserController {
   @Delete(':id')
   remove(@Param('id',ParseIntPipe) id: number , @CurrentUser() payload:JWTPaylodType) {
     return this.userService.delete(id,payload);
+  }
+
+  
+  @Post("upload/image")
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FileInterceptor('user-image'))
+  uploadProfileImage(@UploadedFile() file:Express.Multer.File , @CurrentUser() payload:JWTPaylodType){
+    if(!file) throw new BadRequestException("Dosya sağlanmadı!")
+    return this.userService.setProfileImage(payload.id,file.filename)
+  }
+
+  @Delete('images/remove-profile-image')
+  @UseGuards(AuthGuard)
+  removeProfileImage(@CurrentUser() payload: JWTPaylodType) {
+    return this.userService.removeProfileImage(payload.id);
+  }
+
+
+  @Get("images/:image")
+  @UseGuards(AuthGuard)
+  showPorfileImage(@Param("image") image:string,@Res() res:Response){
+    return res.sendFile(basename(image), {root:"images/user"})
   }
 }
