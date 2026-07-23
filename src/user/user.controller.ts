@@ -65,6 +65,7 @@ export class UserController {
     return this.userService.setProfileImage(payload.id,file.filename)
   }
 
+  
   @Delete('images/remove-profile-image')
   @UseGuards(AuthGuard)
   removeProfileImage(@CurrentUser() payload: JWTPaylodType) {

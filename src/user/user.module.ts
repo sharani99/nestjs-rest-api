@@ -7,9 +7,11 @@ import { PrismaModule } from 'src/prisma/prsima.module';
 import { AuthProvider } from './auth.provider';
 import { MulterModule } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
+import { MailModule } from 'src/mail/mail.module';
 
 @Module({
   imports:[
+    MailModule,
     PrismaModule,
     ConfigModule,
     JwtModule.registerAsync({

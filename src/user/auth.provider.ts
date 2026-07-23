@@ -5,11 +5,15 @@ import * as bcrypt from 'bcrypt';
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import { JWTPaylodType } from "src/utils/types";
+import { MailService } from "src/mail/mail.service";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class AuthProvider {
     constructor(private readonly jwtService:JwtService,
-        private readonly prisma:PrismaService
+        private readonly prisma:PrismaService,
+        private readonly mailService:MailService,
+        private readonly config:ConfigService
     ){}
 
     async register(dto: RegisterDto) {
@@ -30,16 +34,24 @@ export class AuthProvider {
           id:true,
           username:true,
           email:true,
-          userType:true
+          userType:true,
+          verificationToken:true
         }
         });
     
+        const verifyLink = await this.generateVerifyEmailLink(
+          newUser.id,
+          newUser.verificationToken!,
+        );
+
+        await this.mailService.sendVerifyEmailTemplate(newUser.email,verifyLink)
+
+
         const payload = {id:newUser.id , userType:newUser.userType};
-    
         const token = await this.generateJWT(payload);
     
         return {
-          newUser,
+          message: 'Kayit basarili. Lutfen e-posta adresinizi dogrulayin.',
           token
         };
       }
@@ -80,6 +92,8 @@ export class AuthProvider {
         const token = await this.generateJWT(payload);
       
         const { password: _, ...safeUser } = user;
+
+        await this.mailService.sendLoginEmail(user.email);
       
         return {
           user: safeUser,
@@ -96,4 +110,8 @@ export class AuthProvider {
     private generateJWT(payload: JWTPaylodType): Promise<string>{
      return this.jwtService.signAsync(payload);
     }
+
+    private generateVerifyEmailLink(userId: number, verificationToken: string) {
+    return `${this.config.get<string>('DOMAIN')}/api/users/verify-email/${userId}/${verificationToken}`;
+  }
 }

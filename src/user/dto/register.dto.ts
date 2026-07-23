@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-vali
 export class RegisterDto {
   @IsOptional()
   @IsString()
-  username?: string;
+  username!: string;
 
   @IsNotEmpty()
   @IsEmail()
