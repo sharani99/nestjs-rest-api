@@ -6,13 +6,8 @@ import { UserModule } from 'src/user/user.module';
 import { JwtModule } from '@nestjs/jwt';
 
 @Module({
-  imports:[
-    ProductModule,
-    UserModule,
-    JwtModule
-  ],
+  imports: [ProductModule, UserModule, JwtModule],
   controllers: [ReviewController],
   providers: [ReviewService],
-
 })
 export class ReviewModule {}

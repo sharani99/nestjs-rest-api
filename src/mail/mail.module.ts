@@ -14,29 +14,25 @@ import { MailService } from './mail.service';
 
       useFactory: (config: ConfigService) => {
         return {
-        transport: {
-          pool:true,
-          host: config.get<string>('SMTP_HOST'),
-          port: Number(config.get<string>('SMTP_PORT')) || 587,
-          secure: false,
+          transport: {
+            pool: true,
+            host: config.get<string>('SMTP_HOST'),
+            port: Number(config.get<string>('SMTP_PORT')) || 587,
+            secure: false,
 
-          auth: {
-            user: config.get<string>('SMTP_USERNAME'),
-            pass: config.get<string>('SMTP_PASSWORD'),
+            auth: {
+              user: config.get<string>('SMTP_USERNAME'),
+              pass: config.get<string>('SMTP_PASSWORD'),
+            },
           },
-        },
 
-        defaults: {
-          from: `"Uygulama" <${config.get<string>('SMTP_USERNAME')}>`,
-        },
-
-        template: {
-          dir: join(process.cwd(), 'src','mail', 'templates'),
-          adapter: new EjsAdapter({
-            inlineCssEnabled: true,
-          }),
-        },
-        }
+          template: {
+            dir: join(process.cwd(), 'src', 'mail', 'templates'),
+            adapter: new EjsAdapter({
+              inlineCssEnabled: true,
+            }),
+          },
+        };
       },
     }),
   ],

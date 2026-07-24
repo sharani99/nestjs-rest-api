@@ -10,7 +10,7 @@ import { diskStorage } from 'multer';
 import { MailModule } from 'src/mail/mail.module';
 
 @Module({
-  imports:[
+  imports: [
     MailModule,
     PrismaModule,
     ConfigModule,
@@ -25,35 +25,35 @@ import { MailModule } from 'src/mail/mail.module';
       }),
     }),
     MulterModule.register({
-      storage:diskStorage({
-        destination:"./images/user",
+      storage: diskStorage({
+        destination: './images/user',
 
         filename(req, file, cb) {
           const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1000000)}`;
 
           const filename = `${uniqueName}-${file.originalname}`;
 
-          cb(null,filename)
+          cb(null, filename);
         },
       }),
 
       fileFilter(req, file, cb) {
-        if(file.mimetype.startsWith("image")){
-          cb(null,true)
-        }else{
+        if (file.mimetype.startsWith('image')) {
+          cb(null, true);
+        } else {
           cb(
             new BadRequestException('Bu tür dosyaları yükleyemezsiniz'),
             false,
           );
         }
       },
-      limits:{
-        fileSize:5 * 1024 * 1024
+      limits: {
+        fileSize: 5 * 1024 * 1024,
       },
     }),
   ],
   controllers: [UserController],
-  providers: [UserService,AuthProvider],
-  exports:[UserService]
+  providers: [UserService, AuthProvider],
+  exports: [UserService],
 })
 export class UserModule {}

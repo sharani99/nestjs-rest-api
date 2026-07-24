@@ -59,7 +59,7 @@ export class AuthRolesGuard implements CanActivate {
         throw new UnauthorizedException('Bu işlem için yetkiniz bulunmuyor');
       }
 
-      req["user"] = user;
+      req['user'] = user;
 
       return true;
     } catch (error) {

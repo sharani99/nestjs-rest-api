@@ -28,8 +28,8 @@ export class UploadController {
     };
   }
 
-  @Get(":image")
-  showUploadedImage(@Param("image") image:string  , @Res() res: Response){
-    return res.sendFile(basename(image), {root:"images"})
+  @Get(':image')
+  showUploadedImage(@Param('image') image: string, @Res() res: Response) {
+    return res.sendFile(basename(image), { root: 'images' });
   }
 }
