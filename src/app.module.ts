@@ -5,8 +5,9 @@ import { ConfigModule } from '@nestjs/config';
 import { ProductModule } from './product/product.module';
 import { ReviewModule } from './review/review.module';
 import { UserModule } from './user/user.module';
-import { UploadController } from './upload/upload.controller';
 import { UploadModule } from './upload/upload.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -17,8 +18,20 @@ import { UploadModule } from './upload/upload.module';
     ProductModule,
     ReviewModule,
     UploadModule,
+    ThrottlerModule.forRoot([
+      {
+        ttl: 10000, // 60 saniye
+        limit: 3, // 60 saniyede en fazla 10 istek
+      },
+    ]),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

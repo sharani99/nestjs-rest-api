@@ -32,6 +32,14 @@ export class ProductService {
     const min = minPrice !== undefined ? Number(minPrice) : undefined;
     const max = maxPrice !== undefined ? Number(maxPrice) : undefined;
 
+    if (
+      (min !== undefined && !Number.isFinite(min)) ||
+      (max !== undefined && !Number.isFinite(max)) ||
+      (min !== undefined && max !== undefined && min > max)
+    ) {
+      throw new BadRequestException('Geçerli bir fiyat aralığı giriniz');
+    }
+
     const product = await this.prisma.product.findMany({
       where: {
         ...(title ? { title: { contains: title, mode: 'insensitive' } } : {}),
@@ -64,8 +72,8 @@ export class ProductService {
   }
 
   async remove(id: number) {
+    await this.findOne(id);
     const product = await this.prisma.product.delete({ where: { id } });
-    if (!product) throw new BadRequestException('Ürün bulunamadı');
     return `${product.title} ürün silindi`;
   }
 }

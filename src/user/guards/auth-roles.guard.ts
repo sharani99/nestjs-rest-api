@@ -55,6 +55,12 @@ export class AuthRolesGuard implements CanActivate {
         throw new UnauthorizedException('Kullanıcı bulunamadı veya silinmiş');
       }
 
+      if (!user.isAccountVerified) {
+        throw new UnauthorizedException(
+          'E-posta adresinizi doğrulamanız gerekiyor',
+        );
+      }
+
       if (!roles.includes(user.userType)) {
         throw new UnauthorizedException('Bu işlem için yetkiniz bulunmuyor');
       }

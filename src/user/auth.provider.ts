@@ -75,6 +75,7 @@ export class AuthProvider {
         email: true,
         userType: true,
         password: true,
+        isAccountVerified: true,
       },
     });
 
@@ -88,6 +89,12 @@ export class AuthProvider {
       throw new BadRequestException('Şifre hatalıdır');
     }
 
+    if (!user.isAccountVerified) {
+      throw new BadRequestException(
+        'Giriş yapmadan önce e-posta adresinizi doğrulayın',
+      );
+    }
+
     const payload = {
       id: user.id,
       userType: user.userType,
@@ -95,7 +102,12 @@ export class AuthProvider {
 
     const token = await this.generateJWT(payload);
 
-    const { password: _, ...safeUser } = user;
+    const safeUser = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      userType: user.userType,
+    };
 
     await this.mailService.sendLoginEmail(user.email);
 

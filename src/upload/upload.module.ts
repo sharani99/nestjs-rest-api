@@ -4,9 +4,13 @@ import { diskStorage } from 'multer';
 import { extname } from 'path';
 
 import { UploadController } from './upload.controller';
+import { UserModule } from 'src/user/user.module';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
+    JwtModule,
+    UserModule,
     MulterModule.register({
       storage: diskStorage({
         destination: './images',

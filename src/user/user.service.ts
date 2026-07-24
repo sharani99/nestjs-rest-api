@@ -13,6 +13,18 @@ import { basename, join } from 'path';
 import { existsSync } from 'fs';
 import { unlink } from 'fs/promises';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { UserType } from '@prisma/client';
+
+const publicUserSelect = {
+  id: true,
+  username: true,
+  email: true,
+  userType: true,
+  isAccountVerified: true,
+  profileImage: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 @Injectable()
 export class UserService {
@@ -29,12 +41,15 @@ export class UserService {
   }
 
   async findAll() {
-    const user = await this.prisma.user.findMany();
+    const user = await this.prisma.user.findMany({ select: publicUserSelect });
     return { user };
   }
 
   async currentUser(id: number) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: publicUserSelect,
+    });
     if (!user) throw new BadRequestException('Kullanıcı bulunamadı');
     return user;
   }
@@ -57,7 +72,7 @@ export class UserService {
   async delete(id: number, payload: JWTPaylodType) {
     const user = await this.currentUser(id);
 
-    if (user.id === payload.id || payload.userType === 'admin') {
+    if (user.id === payload.id || payload.userType === UserType.ADMIN) {
       await this.prisma.user.delete({ where: { id } });
       return {
         message: 'Kullanıcı silindi',
@@ -94,7 +109,7 @@ export class UserService {
     const imagePath = join(
       process.cwd(),
       'images',
-      'users',
+      'user',
       basename(user.profileImage),
     );
 
@@ -113,7 +128,12 @@ export class UserService {
   }
 
   async verifyEmail(userId: number, verificationToken: string) {
-    const user = await this.currentUser(userId);
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, verificationToken: true },
+    });
+
+    if (!user) throw new BadRequestException('Kullanıcı bulunamadı');
 
     if (user.verificationToken === null) {
       throw new BadRequestException('Bu kullanıcı zaten doğrulanmış');

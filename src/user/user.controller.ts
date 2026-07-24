@@ -30,7 +30,10 @@ import { basename } from 'path';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ForgatPasswordDto } from './dto/forgat-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { ApiBody, ApiConsumes, ApiSecurity, ApiTags } from '@nestjs/swagger';
+import { ImageUploadDto } from './dto/image-upload.dto';
 
+@ApiTags('Users1')
 @Controller('api/users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
@@ -79,6 +82,9 @@ export class UserController {
   @Post('upload/image')
   @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('user-image'))
+  @ApiSecurity('bearer')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: ImageUploadDto, description: 'profile image' })
   uploadProfileImage(
     @UploadedFile() file: Express.Multer.File,
     @CurrentUser() payload: JWTPaylodType,
@@ -109,7 +115,7 @@ export class UserController {
 
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
-  forgatPassword(@Body() Body: ForgatPasswordDto) {
+  forgotPassword(@Body() Body: ForgatPasswordDto) {
     return this.userService.sendResetPassword(Body.email);
   }
 

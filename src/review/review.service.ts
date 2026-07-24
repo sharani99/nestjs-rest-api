@@ -17,7 +17,7 @@ export class ReviewService {
     private readonly prisma: PrismaService,
     private readonly userService: UserService,
     private readonly productService: ProductService,
-  ) {}
+  ){}
 
   async create(productId: number, dto: CreateReviewDto, userId: number) {
     const product = await this.productService.findOne(productId);

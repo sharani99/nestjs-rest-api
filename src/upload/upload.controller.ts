@@ -7,14 +7,17 @@ import {
   Res,
   UploadedFile,
   UseInterceptors,
+  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { basename } from 'path';
+import { AuthGuard } from 'src/user/guards/auth.guard';
 
 @Controller('api/upload')
 export class UploadController {
   @Post()
+  @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('image'))
   uploadImage(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
