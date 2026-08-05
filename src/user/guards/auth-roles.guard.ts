@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -27,8 +28,8 @@ export class AuthRolesGuard implements CanActivate {
       context.getClass(),
     ]);
 
-    if (!roles || roles.length === 0) {
-      return false;
+    if (!roles?.length) {
+      return true;
     }
 
     const req: Request = context.switchToHttp().getRequest();
@@ -44,36 +45,24 @@ export class AuthRolesGuard implements CanActivate {
       throw new UnauthorizedException('Geçersiz token formatı');
     }
 
+    let payload: JWTPaylodType;
+
     try {
-      const payload: JWTPaylodType = await this.jwtService.verifyAsync(token, {
+      payload = await this.jwtService.verifyAsync<JWTPaylodType>(token, {
         secret: this.configService.get<string>('JWT_SECRET'),
       });
-
-      const user = await this.userService.currentUser(payload.id);
-
-      if (!user) {
-        throw new UnauthorizedException('Kullanıcı bulunamadı veya silinmiş');
-      }
-
-      if (!user.isAccountVerified) {
-        throw new UnauthorizedException(
-          'E-posta adresinizi doğrulamanız gerekiyor',
-        );
-      }
-
-      if (!roles.includes(user.userType)) {
-        throw new UnauthorizedException('Bu işlem için yetkiniz bulunmuyor');
-      }
-
-      req['user'] = user;
-
-      return true;
-    } catch (error) {
-      if (error instanceof UnauthorizedException) {
-        throw error;
-      }
-
+    } catch {
       throw new UnauthorizedException('Geçersiz veya süresi dolmuş token');
     }
+
+    const user = await this.userService.currentUser(payload.id);
+
+    if (!roles.includes(user.userType)) {
+      throw new ForbiddenException('Bu işlem için yetkiniz bulunmuyor');
+    }
+
+    req['user'] = user;
+
+    return true;
   }
 }
